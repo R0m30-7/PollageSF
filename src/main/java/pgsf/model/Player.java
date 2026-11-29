@@ -25,6 +25,7 @@ public class Player implements IReadOnlyPlayer{
     protected double renderOffsetY; // Offset per centrare lo sprite rispetto alla hitbox
 
     protected double renderScale = 1.0;	// Moltiplicatore per la pixelart
+    protected double widthStretch = 1.0;   // Allargamento orizzontale dello sprite (1.0 = proporzioni originali)
     protected double menuRenderScaleMultiplier = 1.0;   // Moltiplicatore dello scaling quando si renderizza la texture nel menu di scelta
     protected double width;
     protected double height;
@@ -472,6 +473,9 @@ public class Player implements IReadOnlyPlayer{
     public String getAtlasPath() {return atlasPath;}
     public TextureAtlas getProjectileAtlas() { return projectileAtlas != null ? projectileAtlas : atlas; }
     public String getProjectileAtlasPath() { return projectileAtlasPath != null ? projectileAtlasPath : atlasPath; }
+
+    @Override
+    public double getWidthStretch() { return widthStretch; }
 
     public double getRenderScale() {
         if(inMenuMode){

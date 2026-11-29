@@ -7,6 +7,8 @@ public interface IReadOnlyPlayer {
     double getRenderOffsetX();
     double getRenderOffsetY();
     double getRenderScale();
+    // Allargamento orizzontale dello sprite rispetto all'altezza (1.0 = proporzioni originali)
+    default double getWidthStretch() { return 1.0; }
     boolean isFacingRight();
     boolean isStunned();
     AnimState getCurrentAnimState();

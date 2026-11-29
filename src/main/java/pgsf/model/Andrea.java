@@ -36,12 +36,15 @@ public class Andrea extends Player {
 
         this.renderScale = this.baseRenderScale;
 
+        // Sprite un po' più larghi: dai video sembrano troppo stretti rispetto agli altri
+        this.widthStretch = 1.15;
+
         // Chiedi all'atlas le dimensioni del primo frame (riga 0, colonna 0)
         Rect defaultFrame = this.atlas.getFrame(0, 0, 0);
 
         // La Hitbox si adatta alla grafica usando la stessa scala
         // Quel .70 stringe un po la hitbox
-        this.width = defaultFrame.getWidth() * .70 * this.renderScale;
+        this.width = defaultFrame.getWidth() * .70 * this.renderScale * this.widthStretch;
         this.height = defaultFrame.getHeight() * this.renderScale;
 
         this.getBoundingBox().updateSize(this.width, this.height);
@@ -63,8 +66,8 @@ public class Andrea extends Player {
         animations.put(AnimState.BLOCK_LEFT, new AnimData(0, 5, 2, 50, false));
         animations.put(AnimState.CROUCH_BLOCK_RIGHT, new AnimData(0, 6, 1, 0, false));
         animations.put(AnimState.CROUCH_BLOCK_LEFT, new AnimData(0, 6, 1, 0, false));
-        animations.put(AnimState.PUNCH_RIGHT, new AnimData(1, 0, 3, 200, false));      // jab.mp4
-        animations.put(AnimState.PUNCH_LEFT, new AnimData(1, 0, 3, 150, false));
+        animations.put(AnimState.PUNCH_RIGHT, new AnimData(1, 0, 3, 100, false));      // jab.mp4
+        animations.put(AnimState.PUNCH_LEFT, new AnimData(1, 0, 3, 100, false));
         animations.put(AnimState.HOOK_RIGHT, new AnimData(1, 2, 3, 150, false));       // diretto.mp4
         animations.put(AnimState.HOOK_LEFT, new AnimData(1, 2, 3, 150, false));
         animations.put(AnimState.KICK_RIGHT, new AnimData(2, 0, 3, 40, false));

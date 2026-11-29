@@ -105,9 +105,10 @@ public class PlayerRenderer {
                 // Prendiamo dal TextureAtlas le coordinate del frame esatto e la scala
                 Rect frameRect = player.getAtlas().getFrame(currentData.row, currentData.startCol, currentFrame);
                 double currentScale = player.getRenderScale();
+                double scaleX = currentScale * player.getWidthStretch();   // In larghezza può essere allargato
 
                 // Prendiamo l'immagine scalata e ne leggiamo le dimensioni effettive in pixel
-                Image croppedFrame = getCroppedFrame(frameRect, currentScale);
+                Image croppedFrame = getCroppedFrame(frameRect, scaleX, currentScale);
                 spriteView.setImage(croppedFrame);
 
                 double spriteW = croppedFrame.getWidth();
@@ -127,8 +128,8 @@ public class PlayerRenderer {
                 // ==========================================
                 // Calcoliamo la sporgenza posteriore dello sprite rispetto alla hitbox usando il frame Idle (0,0,0)
                 Rect baseFrame = player.getAtlas().getFrame(0, 0, 0);
-                double baseSpriteW = baseFrame.getWidth() * currentScale;
-                double backMargin = ((baseSpriteW - player.getWidth()) / 2.0) + (player.getRenderOffsetX() * currentScale);
+                double baseSpriteW = baseFrame.getWidth() * scaleX;
+                double backMargin = ((baseSpriteW - player.getWidth()) / 2.0) + (player.getRenderOffsetX() * scaleX);
 
                 double px;
                 if (player.isFacingRight()) {
@@ -167,11 +168,11 @@ public class PlayerRenderer {
 
     // Metodo helper per renderizzare le texture in HD (Nearest-Neighbor via Software)
     // Con AUTO-TRIM inferiore: rimuove eventuali righe vuote sotto i piedi presenti nello spritesheet
-    private Image getCroppedFrame(Rect rect, double scale) {
+    private Image getCroppedFrame(Rect rect, double scaleX, double scale) {
         // Generiamo chiave univoca (dipendente da posizione di partenza, dimensione del ritaglio e la scala di
         // ingradimento/riduzione) in modo da non dover ricalcolare più volte lo stesso frame, dato che lo salviamo in cache
         String key = (int) rect.getMinX() + "_" + (int) rect.getMinY() + "_"
-                   + (int) rect.getWidth() + "_" + (int) rect.getHeight() + "_" + scale;
+                   + (int) rect.getWidth() + "_" + (int) rect.getHeight() + "_" + scaleX + "_" + scale;
         
         // Se l'immagine esiste in cache viene restituita, altrimenti viene generata
         return frameCache.computeIfAbsent(key, k -> {
@@ -202,7 +203,7 @@ public class PlayerRenderer {
             }
 
             // Calcolo delle dimensioni finali utilizzando la scala e le dimensioni iniziali
-            int dstW = (int) Math.round(srcW * scale);
+            int dstW = (int) Math.round(srcW * scaleX);
             int dstH = (int) Math.round(effectiveSrcH * scale);
             
             WritableImage scaledImg = new WritableImage(dstW, dstH);    // Allocazione di un buffer grafico vuoto
@@ -212,7 +213,7 @@ public class PlayerRenderer {
             // e fa combaciare la coordinata originale con quella finale dividendo per la scala.
             for (int y = 0; y < dstH; y++) {
                 for (int x = 0; x < dstW; x++) {
-                    int srcX = (int) (rect.getMinX() + (x / scale));
+                    int srcX = (int) (rect.getMinX() + (x / scaleX));
                     int srcY = (int) (rect.getMinY() + (y / scale));
                     writer.setArgb(x, y, reader.getArgb(srcX, srcY));   // Copia del pixel
                 }

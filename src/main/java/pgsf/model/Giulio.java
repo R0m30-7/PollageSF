@@ -36,12 +36,15 @@ public class Giulio extends Player {
 
         this.renderScale = this.baseRenderScale;
 
+        // Sprite un po' più larghi: dai video sembrano troppo stretti rispetto agli altri
+        this.widthStretch = 1.15;
+
         // Chiedi all'atlas le dimensioni del primo frame (riga 0, colonna 0)
         Rect defaultFrame = this.atlas.getFrame(0, 0, 0);
 
         // La Hitbox si adatta alla grafica usando la stessa scala
         // Quel .70 stringe un po la hitbox
-        this.width = defaultFrame.getWidth() * .70 * this.renderScale;
+        this.width = defaultFrame.getWidth() * .70 * this.renderScale * this.widthStretch;
         this.height = defaultFrame.getHeight() * this.renderScale;
 
         this.getBoundingBox().updateSize(this.width, this.height);
@@ -50,8 +53,8 @@ public class Giulio extends Player {
 
         // Mappa delle animazioni basata sulle sezioni del JSON (row e col)
         // --- Generate da video_pipeline.py (frame veri dai video di Giulio) ---
-        animations.put(AnimState.IDLE_RIGHT, new AnimData(0, 0, 4, 200, true));
-        animations.put(AnimState.IDLE_LEFT, new AnimData(0, 0, 4, 200, true));
+        animations.put(AnimState.IDLE_RIGHT, new AnimData(0, 0, 4, 100, true));
+        animations.put(AnimState.IDLE_LEFT, new AnimData(0, 0, 4, 100, true));
         animations.put(AnimState.MENU_IDLE, new AnimData(0, 0, 4, 300, true));
         animations.put(AnimState.WALK_RIGHT, new AnimData(0, 1, 5, 150, true));        // idle.mp4 (manca walk.mp4)
         animations.put(AnimState.WALK_LEFT, new AnimData(0, 1, 5, 150, true));
@@ -63,12 +66,12 @@ public class Giulio extends Player {
         animations.put(AnimState.BLOCK_LEFT, new AnimData(0, 5, 2, 50, false));
         animations.put(AnimState.CROUCH_BLOCK_RIGHT, new AnimData(0, 6, 1, 0, false));
         animations.put(AnimState.CROUCH_BLOCK_LEFT, new AnimData(0, 6, 1, 0, false));
-        animations.put(AnimState.PUNCH_RIGHT, new AnimData(1, 0, 3, 80, false));      // jab.mp4
-        animations.put(AnimState.PUNCH_LEFT, new AnimData(1, 0, 3, 80, false));
+        animations.put(AnimState.PUNCH_RIGHT, new AnimData(1, 0, 3, 100, false));      // jab.mp4
+        animations.put(AnimState.PUNCH_LEFT, new AnimData(1, 0, 3, 100, false));
         animations.put(AnimState.HOOK_RIGHT, new AnimData(1, 2, 3, 150, false));       // hook.mp4
         animations.put(AnimState.HOOK_LEFT, new AnimData(1, 2, 3, 150, false));
-        animations.put(AnimState.KICK_RIGHT, new AnimData(2, 0, 3, 40, false));
-        animations.put(AnimState.KICK_LEFT, new AnimData(2, 0, 3, 40, false));
+        animations.put(AnimState.KICK_RIGHT, new AnimData(2, 0, 3, 80, false));
+        animations.put(AnimState.KICK_LEFT, new AnimData(2, 0, 3, 80, false));
 
         // --- PROVVISORIE: mancano ancora le clip, usano frame esistenti ---
         // (senza un'animazione per ogni stato il gioco va in crash)
