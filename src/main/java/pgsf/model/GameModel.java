@@ -499,7 +499,9 @@ public class GameModel implements IReadOnlyGameModel{
             if (p.isImpacting()) continue;
 
             // Controllo uscita dai muri
-            if (p.getPosition().getX() < 0 || p.getPosition().getX() > worldWidth) {
+            // e dal pavimento (i proiettili a parabola, come la granata, cadono a terra)
+            if (p.getPosition().getX() < 0 || p.getPosition().getX() > worldWidth
+                    || p.getPosition().getY() > currentGroundLevel) {
                 p.setActive(false);
                 continue;
             }

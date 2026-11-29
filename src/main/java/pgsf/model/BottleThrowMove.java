@@ -9,8 +9,8 @@ import pgsf.utils.Point;
 public class BottleThrowMove extends RangedMove {
     // Lunghezza della bottiglia (orizzontale, dopo la rotazione) rispetto all'altezza del personaggio
     private static final double LENGTH_RATIO = 0.45;
-    // Spessore / lunghezza della bottiglia nella foto (832 x 395 px dopo il ritaglio)
-    private static final double THICKNESS_RATIO = 395.0 / 832.0;
+    // Spessore / lunghezza della bottiglia nella foto (228 x 783 px dopo il ritaglio)
+    private static final double THICKNESS_RATIO = 228.0 / 783.0;
     // La hitbox e' un po' piu' piccola della grafica, come per gli altri proiettili
     private static final double HITBOX_RATIO = 0.8;
 

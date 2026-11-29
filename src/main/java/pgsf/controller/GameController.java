@@ -169,6 +169,7 @@ public class GameController {
         availableMaps.add(new MapData("Rifugio dell'amicizia", "/Arenas/broBase.jpeg", 0.83));
         availableMaps.add(new MapData("Villaggio incantato", "/Arenas/cherryVillage.jpeg", 0.9));
         availableMaps.add(new MapData("Mini Rifugio", "/Arenas/villaggioPiccolo.jpeg", 0.9));
+        availableMaps.add(new MapData("Panicale Fallout", "/Arenas/panicale_fallout.png", 0.9));
     }
 
     public void startGame() {

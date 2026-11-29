@@ -111,10 +111,10 @@ public class Andrea extends Player {
                               6.0, 3, 1.5, 80, 600, 150)));
     }
 
-    // Al posto dell'hadouken lancia una bottiglia
+    // Al posto dell'hadouken lancia un carassio a parabola, come una granata
     @Override
     public RangedMove createRangedMove(AnimState state) {
-        return new BottleThrowMove(this, state, getHadoukenDamage(), getHadoukenSpeed());
+        return new GrenadeThrowMove(this, state, getHadoukenDamage(), getHadoukenSpeed());
     }
 
     public TextureAtlas getAtlas() {

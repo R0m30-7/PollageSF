@@ -46,6 +46,12 @@ public class Projectile implements IReadOnlyProjectile{
         boundingBox.updatePosition(position);
     }
 
+    // Spostamento extra usato dalle sottoclassi (es. la parabola della granata)
+    protected void translate(double dx, double dy) {
+        position = position.add(dx, dy);
+        boundingBox.updatePosition(position);
+    }
+
     // Chiamato dal GameModel quando il proiettile colpisce (o viene parato)
     public void startImpact() {
         if (impacting) return;
