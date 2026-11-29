@@ -21,6 +21,12 @@ public abstract class Move {
     
     public abstract AnimState getAnimState();
     
+    // Chiamato a ogni tick mentre la mossa è attiva (movimento, spinta, ...)
+    public void update() {}
+
+    // True se durante questa fase il player non può essere colpito
+    public boolean isInvincible() { return false; }
+
     public boolean hasHit() { return hasHit; }
     public void setHasHit(boolean hasHit) { this.hasHit = hasHit; }
     

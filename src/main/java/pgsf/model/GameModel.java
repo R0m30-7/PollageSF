@@ -52,6 +52,10 @@ public class GameModel implements IReadOnlyGameModel{
     private static final long MATCH_DURATION_NS = 120L * 1_000_000_000L;
     private long remainingTimeNs = MATCH_DURATION_NS;
 
+    // Storico della levetta per riconoscere le mosse speciali
+    private final MotionBuffer p1Motion = new MotionBuffer();
+    private final MotionBuffer p2Motion = new MotionBuffer();
+
     private List<Projectile> projectiles;
     // Coda degli eventi sonori generati nel tick corrente
     private final Queue<SoundEvent> soundQueue = new ArrayDeque<>();
@@ -130,6 +134,7 @@ public class GameModel implements IReadOnlyGameModel{
 
         Move currentAttack = attacker.getActiveMove();
         if (currentAttack == null) return;
+        if (defender.isInvincible()) return; // Fase invulnerabile (es. inizio del montante)
 
         Hitbox attackHitbox = currentAttack.getActiveHitbox();
         if (attackHitbox != null && attackHitbox.intersects(defender.getBoundingBox())) {
@@ -397,6 +402,13 @@ public class GameModel implements IReadOnlyGameModel{
         double stickX = input.getLeftStickX(playerNum);
         double stickY = input.getLeftStickY(playerNum);
 
+        // --- MOSSE SPECIALI: controllate prima di tutto il resto ---
+        MotionBuffer motion = (playerNum == 1) ? p1Motion : p2Motion;
+        motion.record(stickX, stickY, player.isFacingRight());
+        if (trySpecialMove(player, motion, punchJustPressed, kickJustPressed)) {
+            return;
+        }
+
         // Attiva il crouch se la levetta è spinta verso il basso e il player è a terra
         player.setCrouching(stickY > 0.5 && player.isGrounded());
 
@@ -408,6 +420,26 @@ public class GameModel implements IReadOnlyGameModel{
 
         // La parata è permessa sia in piedi che da accovacciati
         player.setDefending(input.isDefendButtonPressed(playerNum));
+    }
+
+    // Se la levetta ha appena eseguito la sequenza di una speciale del personaggio
+    // e si preme il tasto giusto, la mossa parte. Restituisce true se è partita.
+    private boolean trySpecialMove(Player player, MotionBuffer motion,
+                                   boolean punchJustPressed, boolean kickJustPressed) {
+        if (!punchJustPressed && !kickJustPressed) return false;
+        if (player.getActiveMove() != null || player.isDefending() || player.isHurt() || !player.isGrounded()) return false;
+
+        for (SpecialMove special : player.getSpecialMoves()) {
+            boolean buttonOk = (special.button == SpecialMove.Button.PUNCH) ? punchJustPressed : kickJustPressed;
+            if (buttonOk && motion.matches(special.motion, special.inputWindowMs)) {
+                player.setCrouching(false); // Le speciali partono sempre in piedi
+                player.executeMove(special.create(player));
+                if (special.sound != null) soundQueue.add(special.sound);
+                motion.clear();
+                return true;
+            }
+        }
+        return false;
     }
 
     private void handleStandingActions(
@@ -474,7 +506,7 @@ public class GameModel implements IReadOnlyGameModel{
 
             // Controllo collisione (se appartiene a P1 colpisce P2 e viceversa)
             Player target = (p.getOwner() == player1) ? player2 : player1;
-            if (p.getBoundingBox().intersects(target.getBoundingBox())) {
+            if (!target.isInvincible() && p.getBoundingBox().intersects(target.getBoundingBox())) {
                 resolveProjectileHit(p, target);
             }
         }

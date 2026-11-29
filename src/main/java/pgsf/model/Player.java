@@ -13,6 +13,11 @@ public class Player implements IReadOnlyPlayer{
     protected String atlasPath;
    
     protected TextureAtlas atlas;
+
+    // Atlas/immagine da cui prendere i frame del proiettile.
+    // Se null si usano quelli del personaggio (atlas/atlasPath, skin compresa)
+    protected TextureAtlas projectileAtlas;
+    protected String projectileAtlasPath;
     protected double baseLogicalWidth;  // Larghezza fissa per la fisica
     protected double baseLogicalHeight; // Altezza fissa per la fisica
 
@@ -114,6 +119,31 @@ public class Player implements IReadOnlyPlayer{
         if (activeMove != null && activeMove.isFinished()) {
             activeMove = null;
         }
+        if (activeMove != null) {
+            activeMove.update();
+        }
+    }
+
+    // --- MOSSE SPECIALI ---
+    // Ogni personaggio aggiunge le sue nel costruttore (ordine = priorità)
+    protected java.util.List<SpecialMove> specialMoves = new java.util.ArrayList<>();
+    public java.util.List<SpecialMove> getSpecialMoves() { return specialMoves; }
+
+    public boolean isInvincible() {
+        return activeMove != null && activeMove.isInvincible();
+    }
+
+    // Spinta verticale usata dalle mosse (es. montante)
+    void launch(double velocity) {
+        this.velocityY = velocity;
+        this.isGrounded = false;
+    }
+    double getVelocityY() { return velocityY; }
+
+    // Spostamento orizzontale usato dalle mosse (non cambia la direzione)
+    void nudge(double dx) {
+        position = new Point(position.getX() + dx, position.getY());
+        boundingBox.updatePosition(position);
     }
     // Lancia l'attacco se possibile
     public void executeMove(Move move) {
@@ -232,7 +262,7 @@ public class Player implements IReadOnlyPlayer{
     public void applyPhysics(double groundLevelY, boolean isJumpHeld) {
         // Se il giocatore sta andando verso l'alto (velocityY negativo) 
         // MA ha rilasciato il tasto del salto...
-        if (velocityY < 0 && !isJumpHeld) {
+        if (velocityY < 0 && !isJumpHeld && activeMove == null) {
             // ...applichiamo una gravità "pesante" per fargli tagliare il salto (scendere in fretta)
             // più è alto il numero e più il taglio è brusco
             velocityY += gravity * 2.5; 
@@ -428,6 +458,8 @@ public class Player implements IReadOnlyPlayer{
 
     public TextureAtlas getAtlas() { return this.atlas; }
     public String getAtlasPath() {return atlasPath;}
+    public TextureAtlas getProjectileAtlas() { return projectileAtlas != null ? projectileAtlas : atlas; }
+    public String getProjectileAtlasPath() { return projectileAtlasPath != null ? projectileAtlasPath : atlasPath; }
 
     public double getRenderScale() {
         if(inMenuMode){

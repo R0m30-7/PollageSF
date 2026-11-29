@@ -67,7 +67,7 @@ public class RangedMove extends Move {
             double projW = 40, projH = 30; // Fallback se manca l'animazione
             AnimData projAnim = user.getProjectileAnimData();
             if (projAnim != null) {
-                Rect frame = user.getAtlas().getFrame(projAnim.row, projAnim.startCol, 0);
+                Rect frame = user.getProjectileAtlas().getFrame(projAnim.row, projAnim.startCol, 0);
                 projW = frame.getWidth() * user.getRenderScale() * 0.70;
                 projH = frame.getHeight() * user.getRenderScale() * 0.70;
             }

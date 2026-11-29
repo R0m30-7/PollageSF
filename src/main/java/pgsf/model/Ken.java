@@ -12,7 +12,7 @@ public class Ken extends Player {
         this.renderOffsetX = 0.0; 
         this.renderOffsetY = 0.0;
         
-        this.maxHealth = 100;
+        this.maxHealth = 200;
         this.health = this.maxHealth;
         this.parryStunDuration = 1200;
         

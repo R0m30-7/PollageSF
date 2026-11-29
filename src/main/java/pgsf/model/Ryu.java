@@ -11,7 +11,7 @@ public class Ryu extends Player {
         this.renderOffsetX = 0.0; 
         this.renderOffsetY = 0.0;
         
-        this.maxHealth = 100;
+        this.maxHealth = 200;
         this.health = this.maxHealth;
         this.parryStunDuration = 1200;
         
@@ -51,7 +51,7 @@ public class Ryu extends Player {
         this.saveBaseStats();
 
         // Mappa delle animazioni basata sulle sezioni del JSON (row e col)
-        animations.put(AnimState.IDLE_RIGHT, new AnimData(0, 0, 4, 100, true)); 
+        animations.put(AnimState.IDLE_RIGHT, new AnimData(0, 0, 1, 100, true)); 
         animations.put(AnimState.IDLE_LEFT, new AnimData(0, 0, 4, 100, true));
         animations.put(AnimState.MENU_IDLE, new AnimData(0, 0, 4, 150, true));
 

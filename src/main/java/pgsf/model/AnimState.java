@@ -34,6 +34,10 @@ public enum AnimState {
     HURT_RIGHT,
     HURT_LEFT, HURT_CROUCH_RIGHT, HURT_CROUCH_LEFT, HADOUKEN_RIGHT, HADOUKEN_LEFT,
 
+    // MOSSE SPECIALI
+    RISING_RIGHT, RISING_LEFT,    // Montante in salto (RisingMove)
+    SPIN_RIGHT, SPIN_LEFT,        // Calcio rotante (SpinMove)
+
     // PROIETTILE: animazione in volo del proiettile (non del giocatore).
     // Lo sprite nell'atlas guarda a destra, il renderer lo specchia se va a sinistra.
     PROJECTILE,

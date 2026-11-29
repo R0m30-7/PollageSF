@@ -80,10 +80,10 @@ public class Projectile implements IReadOnlyProjectile{
     }
 
     @Override
-    public TextureAtlas getAtlas() { return owner.getAtlas(); }
+    public TextureAtlas getAtlas() { return owner.getProjectileAtlas(); }
 
     @Override
-    public String getAtlasPath() { return owner.getAtlasPath(); }
+    public String getAtlasPath() { return owner.getProjectileAtlasPath(); }
 
     @Override
     public double getRenderScale() { return owner.getRenderScale(); }

@@ -152,10 +152,13 @@ public class GameController {
         this.view = new GameView();
         this.model = new GameModel(view.getBgWidth(), view.getBgHeight());
         this.inputManager = InputManager.getInstance();
+        this.inputManager.attachKeyboard(stage); // Abilita il gioco da tastiera
         
         availableCharacters.add(new CharacterData("Ryu", "/Sprites/ryuPFP.png", pgsf.model.Ryu::new));
         availableCharacters.add(new CharacterData("Ken", "/Sprites/kenPFP.png", pgsf.model.Ken::new));
         availableCharacters.add(new CharacterData("paolo", "/Sprites/ryuPFP.png", pgsf.model.paolo::new));
+        availableCharacters.add(new CharacterData("Giulio", "/Sprites/ryuPFP.png", pgsf.model.Giulio::new));
+        availableCharacters.add(new CharacterData("Andrea", "/Sprites/ryuPFP.png", pgsf.model.Andrea::new));
 
         // Caricamento delle mappe in memoria
         availableMaps.add(new MapData("Fight Club", "/Arenas/fightClub.jpeg", 0.72));
@@ -307,7 +310,8 @@ public class GameController {
         connectionMenu.setAlignment(Pos.CENTER);
         connectionMenu.setStyle("-fx-background-color: rgba(0, 0, 0, 0.6);");
 
-        Label title = new Label("Connettere i controller");
+        Label title = new Label("Connettere i controller o usare la tastiera\n(pad: X/A  -  tastiera: SPAZIO per WASD, NUMPAD 0 per le frecce)");
+        title.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
         title.setStyle("-fx-font-size: 40px; -fx-text-fill: white; -fx-font-weight: bold;");
 
         p1Label = new Label("Giocatore 1: IN ATTESA");
@@ -496,7 +500,7 @@ public class GameController {
         title.setStyle("-fx-font-size: 50px; -fx-text-fill: white; -fx-font-weight: bold;");
 
         // Aggiorniamo le istruzioni
-        Label subTitle = new Label("Ricollegare il controller premendo [X / A] per riprendere la partita.");
+        Label subTitle = new Label("Ricollegare il controller premendo [X / A] (o SPAZIO / NUMPAD 0 da tastiera) per riprendere la partita.");
         subTitle.setStyle("-fx-font-size: 24px; -fx-text-fill: yellow;");
 
         // Mostra solo il bottone per tornare al menu

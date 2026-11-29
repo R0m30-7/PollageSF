@@ -74,9 +74,23 @@ public class MainMenuScene {
         Scene mainMenuScene = new Scene(root);
 
         // --- SFONDO: ImageView con scaling "cover" uniforme, sempre centrato ---
-        ImageView background = ScalableBackground.create("/MenuBackgrounds/titleScreenMenu.png", mainMenuScene);
+        ImageView background = ScalableBackground.create("/MenuBackgrounds/IMG-20261111-WA0065.jpg", mainMenuScene);
         root.getChildren().add(background);
         root.getChildren().add(content);
+
+        // --- Alternanza dello sfondo tra le due versioni ogni 0.5 secondi ---
+        javafx.scene.image.Image bgA = background.getImage();
+        javafx.scene.image.Image bgB = new javafx.scene.image.Image(
+                getClass().getResource("/MenuBackgrounds/IMG-20261111-WA0066.jpg").toExternalForm());
+        javafx.animation.Timeline blink = new javafx.animation.Timeline(
+                new javafx.animation.KeyFrame(javafx.util.Duration.millis(500),
+                        e -> background.setImage(background.getImage() == bgA ? bgB : bgA)));
+        blink.setCycleCount(javafx.animation.Animation.INDEFINITE);
+        blink.play();
+        // Ferma l'animazione quando si esce dal menu, la riavvia quando si torna
+        mainMenuScene.windowProperty().addListener((obs, oldW, newW) -> {
+            if (newW == null) blink.stop(); else blink.play();
+        });
 
         Scale scale = new Scale(1, 1, BASE_WIDTH / 2, BASE_HEIGHT / 2);
         content.getTransforms().add(scale);
