@@ -162,7 +162,10 @@ public class GameModel implements IReadOnlyGameModel{
         int currentBlockFrame = (int) (blockDuration / timePerFrameMs);
 
         if (currentBlockFrame >= totalFrames - 1) {
-            attacker.stun(defender.getParryStunDuration());
+            // Parry perfetto: nessun danno, l'attaccante NON viene bloccato,
+            // ma chi ha parato riceve una leggera spinta all'indietro
+            boolean attackerOnRight = attacker.getPosition().getX() > defender.getPosition().getX();
+            defender.push(attackerOnRight ? -1 : 1);
             soundQueue.add(SoundEvent.PARRY);
         } else {
             double blockPercentage = (double) (currentBlockFrame + 1) / totalFrames;

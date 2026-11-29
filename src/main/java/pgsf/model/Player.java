@@ -60,6 +60,10 @@ public class Player implements IReadOnlyPlayer{
     // Variabili per la fisica
     private double velocityY = 0.0;
     private boolean isGrounded = false;
+    // Spinta orizzontale (es. dopo un parry): parte forte e si smorza a ogni tick
+    private double pushVelocityX = 0.0;
+    private static final double PUSH_START_RATIO = 0.08;   // Velocità iniziale in frazioni della larghezza del personaggio
+    private static final double PUSH_DAMPING = 0.8;        // Quanto della velocità resta al tick successivo
     private boolean isHurt = false; // Variabile per lo stato di "colpito"
     private long hurtStartTime = 0;
     
@@ -202,6 +206,12 @@ public class Player implements IReadOnlyPlayer{
         return blockStartTime; 
     }
 
+    // Spinge il personaggio in orizzontale: direction = -1 verso sinistra, +1 verso destra.
+    // Lo spostamento totale è circa la metà della sua larghezza.
+    public void push(int direction) {
+        this.pushVelocityX = direction * this.width * PUSH_START_RATIO;
+    }
+
     public void stun(long durationMs) { 
         this.stunEndTime = System.currentTimeMillis() + durationMs; 
     }
@@ -221,7 +231,9 @@ public class Player implements IReadOnlyPlayer{
         if (activeMove != null || isDefending) return;
         this.isMoving = true;
         
-        double newX = position.getX();
+        double newX = position.getX() + pushVelocityX;
+        pushVelocityX *= PUSH_DAMPING;
+        if (Math.abs(pushVelocityX) < 0.1) pushVelocityX = 0.0;
         
         if (DIR == PlayerState.LEFT) {
             newX -= speed;

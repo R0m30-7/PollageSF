@@ -10,9 +10,9 @@ import pgsf.utils.Point;
 public class GrenadeThrowMove extends RangedMove {
     // Velocità verticale iniziale, in frazioni dell'altezza del personaggio per tick
     // (negativa = verso l'alto)
-    private static final double START_VEL_Y_RATIO = -0.09;
+    private static final double START_VEL_Y_RATIO = -0.04;
     // Accelerazione verticale (gravità) che fa ricadere il proiettile, sempre in frazioni dell'altezza
-    private static final double ACCEL_Y_RATIO = 0.004;
+    private static final double ACCEL_Y_RATIO = 0.002;
     // Lunghezza del pesce rispetto all'altezza del personaggio
     private static final double LENGTH_RATIO = 0.40;
     private static final double HITBOX_RATIO = 0.8;
@@ -41,7 +41,7 @@ public class GrenadeThrowMove extends RangedMove {
         double spawnY = user.getPosition().getY() + (user.getHeight() * 0.35) - (thickness / 2.0);
 
         return new GrenadeProjectile(new Point(spawnX, spawnY), user.isFacingRight(),
-                                     projectileSpeed * 0.7, damage, length, thickness, user,
+                                     projectileSpeed * 1.5, damage, length, thickness, user,
                                      velocityY, accelerationY, variant);
     }
 }
