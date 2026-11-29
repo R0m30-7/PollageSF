@@ -32,7 +32,7 @@ public class Giulio extends Player {
         this.atlasPath = "/Sprites/giulioAtlas.png";
         this.atlas = new TextureAtlas("/Sprites/giulio_atlas_manifest.json");
 
-        this.baseRenderScale = 4;
+        this.baseRenderScale = 2.125; // Sprite a 160px: 4 * 85 / 160, stessa altezza a schermo degli altri
 
         this.renderScale = this.baseRenderScale;
 
@@ -109,6 +109,12 @@ public class Giulio extends Player {
             SpecialMove.Button.KICK, 400, SoundEvent.KICK_SWING,
             p -> new SpinMove(p, p.isFacingRight() ? AnimState.SPIN_RIGHT : AnimState.SPIN_LEFT,
                               6.0, 3, 1.5, 80, 600, 150)));
+    }
+
+    // Al posto dell'hadouken lancia una bottiglia
+    @Override
+    public RangedMove createRangedMove(AnimState state) {
+        return new BottleThrowMove(this, state, getHadoukenDamage(), getHadoukenSpeed());
     }
 
     public TextureAtlas getAtlas() {

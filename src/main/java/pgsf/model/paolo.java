@@ -33,7 +33,7 @@ public class paolo extends Player {
         this.atlasPath = "/Sprites/paoloAtlas.png";
         this.atlas = new TextureAtlas("/Sprites/paolo_atlas_manifest.json");
         
-        this.baseRenderScale = 4; // Il tuo valore base isolato
+        this.baseRenderScale = 2.125; // Sprite a 160px: 4 * 85 / 160, stessa altezza a schermo degli altri
 
         this.renderScale = this.baseRenderScale;
        

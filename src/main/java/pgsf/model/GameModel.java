@@ -460,7 +460,7 @@ public class GameModel implements IReadOnlyGameModel{
         if (player.getActiveMove() == null && !player.isDefending() && !player.isStunned()) {
             if (hadoukenJustPressed) {
                 AnimState state = player.isFacingRight() ? AnimState.HADOUKEN_RIGHT : AnimState.HADOUKEN_LEFT;
-                player.executeMove(new RangedMove(player, state, player.getHadoukenDamage(), player.getHadoukenSpeed()));
+                player.executeMove(player.createRangedMove(state));
                 soundQueue.add(SoundEvent.HADOUKEN);
             } else if (hookJustPressed) {
                 AnimState state = player.isFacingRight() ? AnimState.HOOK_RIGHT : AnimState.HOOK_LEFT;

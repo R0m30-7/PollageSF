@@ -498,4 +498,10 @@ public class Player implements IReadOnlyPlayer{
     public double getHadoukenDamage() { return hadoukenDamage;}
     
     public double getHadoukenSpeed() { return hadoukenSpeed; }
+
+    // Mossa lanciata dal tasto del proiettile. Di base è l'hadouken (onda energetica);
+    // i personaggi che lanciano altro (Giulio, Andrea) sovrascrivono questo metodo.
+    public RangedMove createRangedMove(AnimState state) {
+        return new RangedMove(this, state, getHadoukenDamage(), getHadoukenSpeed());
+    }
 }

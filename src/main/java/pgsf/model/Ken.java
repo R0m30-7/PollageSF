@@ -21,7 +21,7 @@ public class Ken extends Player {
         this.pfpPath = "/Sprites/kenPFP.png"; // L'icona per il menu di selezione
         
         // --- STATISTICHE UNICHE (Esempio: Ken è più veloce di Ryu) ---
-        this.jumpStrength = -10.0;
+        this.jumpStrength = -20.0;
         this.gravity = 0.2;
         this.speed = 2.5;
         

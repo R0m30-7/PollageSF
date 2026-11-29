@@ -28,7 +28,25 @@ public class ProjectileRenderer {
     private long lastFrameTime;
     private AnimData lastAnimData = null; // Per accorgersi del passaggio volo -> impatto
 
+    // --- Proiettili a immagine singola (es. la bottiglia) ---
+    // Immagini già ritagliate e ruotate (chiave: percorso + rotazione)
+    private static final java.util.Map<String, Image> spriteImageCache = new java.util.HashMap<>();
+    private Image spriteImage = null;   // != null => si disegna questa invece dell'atlas
+
     public ProjectileRenderer(IReadOnlyProjectile projectile) {
+        this.spriteView = new ImageView();
+
+        String imagePath = projectile.getSpriteImagePath();
+        if (imagePath != null) {
+            int rotation = projectile.getSpriteRotation();
+            this.spriteImage = spriteImageCache.computeIfAbsent(imagePath + "_" + rotation,
+                k -> loadTrimmedRotated(imagePath, rotation));
+            this.spriteView.setImage(spriteImage);
+            this.spriteView.setPreserveRatio(false);
+            this.spriteView.setSmooth(true);    // È una foto, non pixel art
+            return;
+        }
+
         this.atlasPath = projectile.getAtlasPath();
 
         // --- Caricamento dello sprite (dalla cache se già usato) ---
@@ -41,7 +59,6 @@ public class ProjectileRenderer {
             }
         });
 
-        this.spriteView = new ImageView();
         this.spriteView.setSmooth(false); // Non vogliamo che lo sprite sia sfuocato
         this.lastFrameTime = System.nanoTime();
     }
@@ -51,6 +68,10 @@ public class ProjectileRenderer {
     }
 
     public void render(IReadOnlyProjectile projectile, double camX) {
+        if (spriteImage != null) {
+            renderSpriteImage(projectile, camX);
+            return;
+        }
         AnimData data = projectile.getAnimData();
         if (atlasImage == null || data == null) return;
 
@@ -123,5 +144,70 @@ public class ProjectileRenderer {
             }
             return scaledImg;
         });
+    }
+
+    // Immagine singola: la grafica copre la hitbox (che è l'80% della grafica), centrata su di essa
+    private void renderSpriteImage(IReadOnlyProjectile projectile, double camX) {
+        Hitbox box = projectile.getBoundingBox();
+        double w = box.getWidth() / 0.8;
+        double h = box.getHeight() / 0.8;
+        double px = box.getX() + box.getWidth() / 2.0 - w / 2.0;
+        double py = box.getY() + box.getHeight() / 2.0 - h / 2.0;
+
+        spriteView.setFitWidth(w);
+        spriteView.setFitHeight(h);
+        // L'immagine ruotata punta verso destra: se va a sinistra la specchiamo
+        spriteView.setScaleX(projectile.isMovingRight() ? 1 : -1);
+        spriteView.setLayoutX(Math.round(px - camX));
+        spriteView.setLayoutY(Math.round(py));
+    }
+
+    // Carica l'immagine, toglie i bordi trasparenti e la ruota (multipli di 90 gradi, senso orario)
+    private static Image loadTrimmedRotated(String path, int rotationDegrees) {
+        Image src;
+        try {
+            src = new Image(ProjectileRenderer.class.getResourceAsStream(path));
+        } catch (Exception e) {
+            System.out.println("Errore caricamento immagine proiettile: " + path);
+            return null;
+        }
+        javafx.scene.image.PixelReader reader = src.getPixelReader();
+        int w = (int) src.getWidth(), h = (int) src.getHeight();
+
+        // Ritaglio: rettangolo minimo che contiene i pixel non trasparenti
+        int minX = w, minY = h, maxX = -1, maxY = -1;
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                if (((reader.getArgb(x, y) >>> 24) & 0xFF) > 20) {
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                }
+            }
+        }
+        if (maxX < 0) { minX = 0; minY = 0; maxX = w - 1; maxY = h - 1; }
+        int cw = maxX - minX + 1, ch = maxY - minY + 1;
+
+        int turns = ((rotationDegrees / 90) % 4 + 4) % 4;
+        int dstW = (turns % 2 == 0) ? cw : ch;
+        int dstH = (turns % 2 == 0) ? ch : cw;
+        WritableImage out = new WritableImage(dstW, dstH);
+        javafx.scene.image.PixelWriter writer = out.getPixelWriter();
+
+        for (int y = 0; y < ch; y++) {
+            for (int x = 0; x < cw; x++) {
+                int argb = reader.getArgb(minX + x, minY + y);
+                int dx, dy;
+                switch (turns) {
+                    case 1:  dx = ch - 1 - y; dy = x;          break;  //  90° orario
+                    case 2:  dx = cw - 1 - x; dy = ch - 1 - y; break;  // 180°
+                    case 3:  dx = y;          dy = cw - 1 - x; break;  // 270° orario
+                    default: dx = x;          dy = y;
+                }
+                writer.setArgb(dx, dy, argb);
+            }
+        }
+        return out;
     }
 }

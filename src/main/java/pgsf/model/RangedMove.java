@@ -5,8 +5,8 @@ import pgsf.utils.Rect;
 
 public class RangedMove extends Move {
     private AnimState animState;
-    private double damage;
-    private double projectileSpeed;
+    protected double damage;
+    protected double projectileSpeed;
     private long durationNs;
     private boolean hasFired = false; // Impedisce di sparare più volte nello stesso attacco
 
@@ -61,27 +61,32 @@ public class RangedMove extends Move {
     public Projectile createProjectile() {
         if (!hasFired && isReadyToFire()) {
             hasFired = true; // Si attiva una sola volta per mossa
-
-            // La hitbox si adatta alla grafica come per i giocatori: primo frame
-            // dell'animazione del proiettile per la scala di render, ristretta al 70%
-            double projW = 40, projH = 30; // Fallback se manca l'animazione
-            AnimData projAnim = user.getProjectileAnimData();
-            if (projAnim != null) {
-                Rect frame = user.getProjectileAtlas().getFrame(projAnim.row, projAnim.startCol, 0);
-                projW = frame.getWidth() * user.getRenderScale() * 0.70;
-                projH = frame.getHeight() * user.getRenderScale() * 0.70;
-            }
-
-            // Posizione di spawn davanti alle mani/faccia del player
-            double spawnX = user.isFacingRight()
-                ? user.getPosition().getX() + user.getWidth()
-                : user.getPosition().getX() - projW;
-            // Centro verticale del proiettile all'altezza delle mani (35% dell'altezza del player)
-            double spawnY = user.getPosition().getY() + (user.getHeight() * 0.35) - (projH / 2.0);
-
-            // Creiamo il proiettile passandogli anche il proprietario (user) così sapremo chi ha sparato
-            return new Projectile(new Point(spawnX, spawnY), user.isFacingRight(), projectileSpeed, damage, projW, projH, user);
+            return buildProjectile();
         }
         return null;
+    }
+
+    // Costruisce il proiettile vero e proprio. Le sottoclassi (es. BottleThrowMove)
+    // lo sovrascrivono per lanciare qualcos'altro al posto dell'onda energetica.
+    protected Projectile buildProjectile() {
+        // La hitbox si adatta alla grafica come per i giocatori: primo frame
+        // dell'animazione del proiettile per la scala di render, ristretta al 70%
+        double projW = 40, projH = 30; // Fallback se manca l'animazione
+        AnimData projAnim = user.getProjectileAnimData();
+        if (projAnim != null) {
+            Rect frame = user.getProjectileAtlas().getFrame(projAnim.row, projAnim.startCol, 0);
+            projW = frame.getWidth() * user.getRenderScale() * 0.70;
+            projH = frame.getHeight() * user.getRenderScale() * 0.70;
+        }
+
+        // Posizione di spawn davanti alle mani/faccia del player
+        double spawnX = user.isFacingRight()
+            ? user.getPosition().getX() + user.getWidth()
+            : user.getPosition().getX() - projW;
+        // Centro verticale del proiettile all'altezza delle mani (35% dell'altezza del player)
+        double spawnY = user.getPosition().getY() + (user.getHeight() * 0.35) - (projH / 2.0);
+
+        // Creiamo il proiettile passandogli anche il proprietario (user) così sapremo chi ha sparato
+        return new Projectile(new Point(spawnX, spawnY), user.isFacingRight(), projectileSpeed, damage, projW, projH, user);
     }
 }

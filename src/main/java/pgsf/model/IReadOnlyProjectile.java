@@ -12,4 +12,10 @@ public interface IReadOnlyProjectile {
     TextureAtlas getAtlas();    // Atlas del giocatore che ha sparato
     String getAtlasPath();      // Immagine (skin) del giocatore che ha sparato
     double getRenderScale();    // Scala della pixelart, la stessa del giocatore
+
+    // Proiettili disegnati con una singola immagine invece che con l'atlas (es. la bottiglia).
+    // null = si usa l'animazione dell'atlas come per l'hadouken
+    default String getSpriteImagePath() { return null; }
+    // Rotazione dell'immagine in gradi (senso orario) prima di disegnarla
+    default int getSpriteRotation() { return 0; }
 }
