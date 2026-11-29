@@ -955,6 +955,7 @@ public class GameController {
                     p2CharIndex = calculateNextGridIndex(p2CharIndex, x2, y2, cols);
                     
                     if (p2CharIndex != oldCharIndex2) {
+                        lastCharInputTimeP2 = currentTimeMs;
                         p2SkinIndex = 0;
                         pgsf.utils.SoundManager.getInstance().playUiSfx(cursor);
                     }
